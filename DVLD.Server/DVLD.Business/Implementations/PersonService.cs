@@ -14,9 +14,11 @@ namespace DVLD.Business.Implementations
             personData.UpdatePersonAsync(updatePerson, cancellationToken);
         public Task<Person?> FindPersonAsync(int id, CancellationToken cancellationToken) =>
             personData.GetPersonByIDAsync(id, cancellationToken);
-
         public Task<Person?> FindPersonAsync(string nationalNo, CancellationToken cancellationToken) =>
             personData.GetPersonByNationalNoAsync(nationalNo, cancellationToken);
+
+        public Task<int> GetPersonIdAsync(string nationalNo, CancellationToken cancellationToken) =>
+            personData.GetPersonIdByNationalNoAsync(nationalNo, cancellationToken);
 
         public Task<List<PersonInfo>> GetPeopleAsync(CancellationToken cancellationToken) =>
             personData.GetPeopleAsync(cancellationToken);

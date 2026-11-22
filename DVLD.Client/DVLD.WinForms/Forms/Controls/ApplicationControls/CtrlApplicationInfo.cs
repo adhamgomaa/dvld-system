@@ -25,9 +25,7 @@ namespace DVLD.WinForms.Forms.Controls.ApplicationControls
         private int _ApplicationId = -1;
         private int _localId = -1;
         AppStatusEnum status = AppStatusEnum.New;
-        GetLocalLicenseDto? localLicense = new();
-        GetPersonDto? person = new();
-        //LocalLicenseApiService localLicenseService = new();
+        GetPersonDto? person = null;
         public CtrlApplicationInfo()
         {
             InitializeComponent();
@@ -48,9 +46,9 @@ namespace DVLD.WinForms.Forms.Controls.ApplicationControls
             lblCreate.Text = "[???]";
         }
 
-        private async Task _LoadApplicationInfo()
+        private async Task _LoadApplicationInfo(GetLocalLicenseDto localLicense)
         {
-            _ApplicationId = localLicense!.AppId;
+            _ApplicationId = localLicense.AppId;
             GetAppDto? app = await new ApplicationApiService().GetAppByIdAsync(_ApplicationId);
             LicenseClassDto? licenseClass = await new LicenseClassApiService().GetLicenseClassByIdAsync(localLicense.ClassId);
             lblDrivingAppID.Text = localLicense.LocalId.ToString();
@@ -75,7 +73,7 @@ namespace DVLD.WinForms.Forms.Controls.ApplicationControls
             TypesDto? type = await new ApplicationTypeApiService().GetTypeByIdAsync(app.Type);
             lblType.Text = type!.Title;
             person = await new PersonApiService().GetPersonByIdAsync(app.PersonId);
-            string fullName = person!.FName + " " + person.SecName + " " + person.ThName + " " + person.LName;
+            string fullName = person!.FirstName + " " + person.SecondName + " " + person.ThirdName + " " + person.LastName;
             lblApplicant.Text = fullName;
             lblDate.Text = app.AppDate.ToShortDateString();
             lblSDate.Text = app.StatusDate.ToShortDateString();
@@ -85,11 +83,11 @@ namespace DVLD.WinForms.Forms.Controls.ApplicationControls
 
         public async Task LoadApplicationInfo(int localId)
         {
-            localLicense = await new LocalLicenseApiService().GetLocalLicenseByIdAsync(localId);
+            var localLicense = await new LocalLicenseApiService().GetLocalLicenseByIdAsync(localId);
             if (localLicense != null)
             {
                 _localId = localId;
-            await _LoadApplicationInfo();
+            await _LoadApplicationInfo(localLicense);
             }
             else
             {

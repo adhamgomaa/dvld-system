@@ -36,7 +36,7 @@ namespace DVLD.WinForms.Forms.Licenses
             cbFilter.Items.Add("none");
             foreach (DataGridViewColumn Col in dgvDetain.Columns)
             {
-                if (Col.HeaderText == "DetainDate" || Col.HeaderText == "ReleaseDate")
+                if (Col.HeaderText == "DetainDate" || Col.HeaderText == "ReleaseDate" || Col.HeaderText == "ReleaseAppId")
                     cbFilter.Items.Add(Col.HeaderText);
             }
             cbFilter.SelectedIndex = 0;
@@ -78,7 +78,6 @@ namespace DVLD.WinForms.Forms.Licenses
                 "DetainFees" => license.DetainFees.ToString(),
                 "IsReleased" => license.IsReleased.ToString(),
                 "LicenseId" => license.LicenseId.ToString(),
-                "ReleaseAppId" => license.ReleaseAppId.ToString(),
                 _ => ""
             };
         }
@@ -109,8 +108,8 @@ namespace DVLD.WinForms.Forms.Licenses
 
         private async void showDetailsToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GetPersonDto? person = await new PersonApiService().GetPersonByNationalNumberAsync((string)dgvDetain.CurrentRow.Cells[6].Value);
-            FrmPersonInfo personInfo = new(person!.PersonId);
+            int personId = await new PersonApiService().GetPersonIdByNationalNumberAsync((string)dgvDetain.CurrentRow.Cells[6].Value);
+            FrmPersonInfo personInfo = new(personId);
             personInfo.ShowDialog();
         }
 

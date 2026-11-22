@@ -15,7 +15,6 @@ namespace DVLD.WinForms.Forms.Users
     public partial class FrmAddEditUsers : Form
     {
         private int _userId = -1;
-        GetUserDto _user = new();
         UserApiService _userService = new();
         public FrmAddEditUsers()
         {
@@ -29,7 +28,7 @@ namespace DVLD.WinForms.Forms.Users
         }
         private async Task _LoadData()
         {
-            _user = await _userService.GetUserByIdAsync(_userId) ?? new GetUserDto();
+            var _user = await _userService.GetUserByIdAsync(_userId) ?? new GetUserDto();
             ctrlFilterPersonInfo1.FilterEnabled = false;
             await ctrlFilterPersonInfo1.LoadPersonInfo(_user.PersonId);
             lblUserID.Text = _userId.ToString();
@@ -98,7 +97,7 @@ namespace DVLD.WinForms.Forms.Users
                 await _LoadData();
         }
 
-        private async void Box_Validating(TextBox box, CancelEventArgs e)
+        private void Box_Validating(TextBox box, CancelEventArgs e)
         {
             if (string.IsNullOrEmpty(box.Text))
             {
@@ -110,21 +109,6 @@ namespace DVLD.WinForms.Forms.Users
             {
                 e.Cancel = false;
                 errorProvider1.SetError(box, "");
-            }
-            if (box == txtUsername)
-            {
-                GetUserDto? getUser = await _userService.GetUserByUsernameAsync(txtUsername.Text);
-                if (getUser != null)
-                {
-                    e.Cancel = true;
-                    box.Focus();
-                    errorProvider1.SetError(box, "This username is already exist, please change it");
-                }
-                else
-                {
-                    e.Cancel = false;
-                    errorProvider1.SetError(box, "");
-                }
             }
             if (box == txtCPass)
             {

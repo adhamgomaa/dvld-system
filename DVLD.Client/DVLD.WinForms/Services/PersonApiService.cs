@@ -37,10 +37,11 @@ namespace DVLD.WinForms.Services
 
             return await response.Content.ReadFromJsonAsync<GetPersonDto>();
         }
+        
         public async Task<GetPersonDto?> GetPersonByNationalNumberAsync(string nationalNo)
         {
             HttpResponseMessage response = await _httpClient.GetAsync(string.Format(ApiRoutes.Person.GetNationalNumber, nationalNo));
-            if (response.StatusCode == HttpStatusCode.NotFound || response.StatusCode == HttpStatusCode.BadRequest)
+            if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 return null;
             }
@@ -49,6 +50,15 @@ namespace DVLD.WinForms.Services
                 throw new Exception(await response.Content.ReadAsStringAsync());
 
             return await response.Content.ReadFromJsonAsync<GetPersonDto>();
+        }
+        public async Task<int> GetPersonIdByNationalNumberAsync(string nationalNo)
+        {
+            HttpResponseMessage response = await _httpClient.GetAsync(string.Format(ApiRoutes.Person.GetPersonId, nationalNo));
+
+            if (!response.IsSuccessStatusCode)
+                throw new Exception(await response.Content.ReadAsStringAsync());
+
+            return await response.Content.ReadFromJsonAsync<int>();
         }
 
         public async Task<bool> IsPersonExistAsync(int id)

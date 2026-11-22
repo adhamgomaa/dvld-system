@@ -103,6 +103,7 @@ namespace DVLD.WinForms.Helpers
             public const string GetAll = "People";
             public const string GetId = "People/{0}";
             public const string GetNationalNumber = "People/by-national-no/{0}";
+            public const string GetPersonId = "People/person-id-by-national-no/{0}";
             public const string IsExistByNational = "People/{0}/by-national-no/exists";
             public const string IsExist = "People/{0}/exists";
             public const string Update = "People/{0}";

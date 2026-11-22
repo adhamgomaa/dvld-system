@@ -81,7 +81,7 @@ namespace DVLD.WinForms.Services
             HttpResponseMessage response = await _httpClient.GetAsync(string.Format(ApiRoutes.TestAppointment.GetTestId, appointmentId));
             if (response.StatusCode == HttpStatusCode.BadRequest)
             {
-                return -1;
+                return 0;
             }
 
             if (!response.IsSuccessStatusCode)

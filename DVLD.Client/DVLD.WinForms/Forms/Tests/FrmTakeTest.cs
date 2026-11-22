@@ -18,7 +18,6 @@ namespace DVLD.WinForms.Forms.Tests
     {
         private int _appointmentId = -1;
         TestTypeEnum _testTypeId = TestTypeEnum.VisionTest;
-        TestDto _test = new();
         TestApiService _testService = new();
         public FrmTakeTest(TestTypeEnum testTypeId, int appointment)
         {
@@ -36,14 +35,14 @@ namespace DVLD.WinForms.Forms.Tests
             else
                 btnSave.Enabled = true;
             int testId = ctrlScheduledTest1.TestID;
-            if (testId != -1)
+            if (testId != 0)
             {
-                _test = await _testService.GetTestByAppointmentIdAsync(_appointmentId) ?? new TestDto();
-                if (_test.Result)
+                var test = await _testService.GetTestByAppointmentIdAsync(_appointmentId) ?? new TestDto();
+                if (test.Result)
                     rbPass.Checked = true;
                 else
                     rbFail.Checked = true;
-                textBox1.Text = _test.Notes;
+                textBox1.Text = test.Notes;
                 lblMessage.Visible = true;
                 rbFail.Enabled = false;
                 rbPass.Enabled = false;
@@ -92,7 +91,7 @@ namespace DVLD.WinForms.Forms.Tests
 
         private async void btnSave_Click(object sender, EventArgs e)
         {
-            if (ctrlScheduledTest1.TestID != -1)
+            if (ctrlScheduledTest1.TestID != 0)
                 await UpdateTest();
             else
                 await AddTest();

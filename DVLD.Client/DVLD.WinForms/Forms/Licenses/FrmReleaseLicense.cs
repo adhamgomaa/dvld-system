@@ -21,8 +21,6 @@ namespace DVLD.WinForms.Forms.Licenses
     public partial class FrmReleaseLicense : Form
     {
         private int _licenseId = -1;
-        GetDetainDto detainLicense = new();
-
         public FrmReleaseLicense()
         {
             InitializeComponent();
@@ -86,13 +84,13 @@ namespace DVLD.WinForms.Forms.Licenses
                 AppStatus = AppStatusEnum.Completed,
                 Type = AppTypeEnum.ReleaseDetainedDrivingLicense,
                 StatusDate = DateTime.Now,
-                ReleaseByUserId = CurrentUser.User!.UserId,
+                UserId = CurrentUser.User.UserId,
                 Fees = type!.Fees
             };
-            releaseLicense = await new DetainLicenseApiService().ReleaseLicenseAsync(_licenseId, releaseLicense);
-            if (releaseLicense != null)
+            int releaseAppId = await new DetainLicenseApiService().ReleaseLicenseAsync(_licenseId, releaseLicense);
+            if (releaseAppId != -1)
             {
-                lblReleaseId.Text = releaseLicense!.ReleaseAppId.ToString();
+                lblReleaseId.Text = releaseAppId.ToString();
                 MessageBox.Show("License Relesed Successfuly", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 btnSave.Enabled = false;
                 ctrlFilterDriverLicense1.FilterEnabled = false;
@@ -110,9 +108,12 @@ namespace DVLD.WinForms.Forms.Licenses
 
         private async void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            GetLicenseDto? licenseDto = await new LicenseApiService().GetLicenseByIdAsync(_licenseId);
-            FrmLicenseHistory licenseHistory = new(licenseDto!.DriverID);
-            licenseHistory.ShowDialog();
+            var licenseDto = await new LicenseApiService().GetLicenseByIdAsync(_licenseId);
+            if (licenseDto != null)
+            {
+                FrmLicenseHistory licenseHistory = new(licenseDto.DriverID);
+                licenseHistory.ShowDialog();
+            }
         }
 
         private void linkLabel2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

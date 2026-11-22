@@ -9,7 +9,7 @@ namespace DVLD.DTOs.TestTypes;
 
 public class TestTypesDto
 {
-    public TestTypeEnum TestTypeId { get; set; }
+    public int TestTypeId { get; set; }
     public required string Title { get; set; }
     public required string Description { get; set; }
     public decimal Fees { get; set; }

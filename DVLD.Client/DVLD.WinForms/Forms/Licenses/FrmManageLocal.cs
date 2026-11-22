@@ -85,7 +85,7 @@ namespace DVLD.WinForms.Forms.Licenses
                 "ClassName" => license.ClassName,
                 "FullName" => license.FullName,
                 "NationalNo" => license.NationalNo,
-                "PassedTest" => license.PassedTest.ToString(),
+                "PassedTest" => license.PassedTest.ToString() ?? "0",
                 "Status" => license.Status,
                 _ => ""
             };

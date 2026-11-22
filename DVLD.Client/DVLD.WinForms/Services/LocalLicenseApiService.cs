@@ -71,7 +71,7 @@ namespace DVLD.WinForms.Services
         public async Task<bool> GetActiveLicenseAsync(GetLocalLicenseDto localLicense)
         {
             GetAppDto app = await new ApplicationApiService().GetAppByIdAsync(localLicense.AppId) ?? new GetAppDto();
-            bool result = await new LicenseApiService().GetActiveLicenseIdAsync(app.PersonId, localLicense.ClassId) != -1;
+            bool result = await new LicenseApiService().GetActiveLicenseIdAsync(app.PersonId, localLicense.ClassId) != 0;
             return result;
         }
 

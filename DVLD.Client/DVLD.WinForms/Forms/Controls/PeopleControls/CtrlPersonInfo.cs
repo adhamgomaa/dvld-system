@@ -18,8 +18,6 @@ namespace DVLD.WinForms.Forms.Controls.PeopleControls
     public partial class CtrlPersonInfo : UserControl
     {
         private int _PersonId = -1;
-        //PersonApiService _personService = new();
-        GetPersonDto? _person = new();
         public int PersonId
         {
             get { return _PersonId; }
@@ -46,15 +44,15 @@ namespace DVLD.WinForms.Forms.Controls.PeopleControls
             linkLabel1.Enabled = false;
         }
 
-        private async Task _LoadPersonInfo()
+        private async Task _LoadPersonInfo(GetPersonDto person)
         {
             linkLabel1.Enabled = true;
-            _PersonId = _person!.PersonId;
+            _PersonId = person.PersonId;
             lblPersonId.Text = _PersonId.ToString();
-            string fullName = _person!.FName + " " + _person.SecName + " " + _person.ThName + " " + _person.LName;
+            string fullName = person.FirstName + " " + person.SecondName + " " + person.ThirdName + " " + person.LastName;
             lblName.Text = fullName;
-            lblNationalNo.Text = _person.NationalNo;
-            if (_person.Gendor == 0)
+            lblNationalNo.Text = person.NationalNo;
+            if (person.Gender == "Male")
             {
                 lblGendor.Text = "Male";
                 pbGendor.BackgroundImage = Resources.patient_boy__1_;
@@ -66,42 +64,42 @@ namespace DVLD.WinForms.Forms.Controls.PeopleControls
                 pbGendor.BackgroundImage = Resources.user_female;
                 pbPerson.Image = Resources.Female_512;
             }
-            lblEmail.Text = _person.Email;
-            lblAddress.Text = _person.Address;
-            lblDate.Text = _person.Date.ToShortDateString();
-            lblPhone.Text = _person.Phone;
-            CountriesDto? country = await new CountryApiService().GetCountryByIdAsync(_person.NationaltyId);
+            lblEmail.Text = person.Email;
+            lblAddress.Text = person.Address;
+            lblDate.Text = person.Date.ToShortDateString();
+            lblPhone.Text = person.Phone;
+            CountriesDto? country = await new CountryApiService().GetCountryByIdAsync(person.NationalityId);
             lblCountry.Text = country!.CountryName;
 
-            if (_person.ImagePath != "")
+            if (person.ImagePath != "")
             {
-                if (File.Exists(_person.ImagePath))
-                    pbPerson.ImageLocation = _person.ImagePath;
+                if (File.Exists(person.ImagePath))
+                    pbPerson.ImageLocation = person.ImagePath;
             }
         }
 
         public async Task LoadPersonInfo(int id)
         {
-            _person = await new PersonApiService().GetPersonByIdAsync(id);
-            if (_person == null)
+            var person = await new PersonApiService().GetPersonByIdAsync(id);
+            if (person == null)
             {
                 _ResetPersonInfo();
                 MessageBox.Show("No person with Person ID = " + id, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
-                await _LoadPersonInfo();
+                await _LoadPersonInfo(person);
         }
 
         public async Task LoadPersonInfo(string nationalNo)
         {
-            _person = await new PersonApiService().GetPersonByNationalNumberAsync(nationalNo);
-            if (_person == null)
+            var person = await new PersonApiService().GetPersonByNationalNumberAsync(nationalNo);
+            if (person == null)
             {
                 _ResetPersonInfo();
                 MessageBox.Show("No person with National Number = " + nationalNo, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
-                await _LoadPersonInfo();
+                await _LoadPersonInfo(person);
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

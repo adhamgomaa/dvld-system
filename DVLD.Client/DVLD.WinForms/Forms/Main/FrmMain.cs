@@ -39,7 +39,7 @@ namespace DVLD.WinForms.Forms.Main
                 AuthSession.Clear();
             }
 
-            CurrentUser.User = null;
+            CurrentUser.User = new GetUserDto();
             Logout = true;
             this.Close();
         }

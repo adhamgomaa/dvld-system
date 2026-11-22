@@ -32,7 +32,7 @@ namespace DVLD.WinForms.Forms.Licenses
             lblAppDate.Text = DateTime.Now.ToString("dd/MMM/yyyy");
             TypesDto? type = await new ApplicationTypeApiService().GetTypeByIdAsync(_GetApplicationTypeID());
             lblAppFees.Text = type!.Fees.ToString();
-            lblCreate.Text = CurrentUser.User!.UserName;
+            lblCreate.Text = CurrentUser.User.UserName;
         }
 
         private AppTypeEnum _GetApplicationTypeID()
@@ -75,7 +75,7 @@ namespace DVLD.WinForms.Forms.Licenses
                 AppStatus = AppStatusEnum.Completed,
                 StatusDate = DateTime.Now,
                 Fees = type!.Fees,
-                UserId = CurrentUser.User!.UserId
+                UserId = CurrentUser.User.UserId
             };
             GetAppDto? replaceApp = await new ApplicationApiService().AddAppAsync(createApplication);
             if (replaceApp == null)

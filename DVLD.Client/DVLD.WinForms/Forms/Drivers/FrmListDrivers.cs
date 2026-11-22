@@ -66,7 +66,7 @@ namespace DVLD.WinForms.Forms.Drivers
                 "PersonId" => driver.PersonId.ToString(),
                 "NationalNo" => driver.NationalNo,
                 "FullName" => driver.FullName,
-                "ActiveLicense" => driver.ActiveLicense.ToString(),
+                "ActiveLicense" => driver.ActiveLicense.ToString() ?? "0",
                 _ => string.Empty,
             };
         }

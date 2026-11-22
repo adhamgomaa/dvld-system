@@ -24,9 +24,6 @@ namespace DVLD.WinForms.Forms.Controls.TestsControls
         private int _LocalDrivingID = -1;
         private int _AppointmentTestID = -1;
         private int _TestID = -1;
-        GetAppointmentDto? _appointment = new();
-        //TestAppointmentApiService _appointmentService = new();
-
         public TestTypeEnum TestTypeID
         {
             get { return _TestTypeID; }
@@ -71,30 +68,30 @@ namespace DVLD.WinForms.Forms.Controls.TestsControls
             InitializeComponent();
         }
 
-        private async Task LoadData()
+        private async Task LoadData(GetAppointmentDto appointment)
         {
-            _AppointmentTestID = _appointment!.AppointmentId;
+            _AppointmentTestID = appointment.AppointmentId;
             _TestID = await new TestAppointmentApiService().GetTestIdAsync(_AppointmentTestID);
-            _LocalDrivingID = _appointment.LocalId;
+            _LocalDrivingID = appointment.LocalId;
             GetLocalLicenseDto? localLicense = await new LocalLicenseApiService().GetLocalLicenseByIdAsync(_LocalDrivingID);
             lblDrivingAppID.Text = _LocalDrivingID.ToString();
             LicenseClassDto? licenseClass = await new LicenseClassApiService().GetLicenseClassByIdAsync(localLicense!.ClassId);
             lblClass.Text = licenseClass!.ClassName;
             GetAppDto? app = await new ApplicationApiService().GetAppByIdAsync(localLicense.AppId);
             GetPersonDto? person = await new PersonApiService().GetPersonByIdAsync(app!.PersonId);
-            string fullName = person!.FName + " " + person.SecName + " " + person.ThName + " " + person.LName;
+            string fullName = person!.FirstName + " " + person.SecondName + " " + person.ThirdName + " " + person.LastName;
             lblName.Text = fullName;
             lblTrial.Text = (await new LocalLicenseApiService().GetTotalTrailsPerTestAsync(_LocalDrivingID, TestTypeID)).ToString();
-            lblDate.Text = _appointment.Date.ToString("dd/MMM/yyyy");
-            lblFees.Text = _appointment.Fees.ToString();
+            lblDate.Text = appointment.Date.ToString("dd/MMM/yyyy");
+            lblFees.Text = appointment.Fees.ToString();
             lblTestID.Text = (TestID == -1) ? "Not Taken yet" : TestID.ToString();
         }
 
         public async Task LoadInfo(int appointmentId)
         {
-            _appointment = await new TestAppointmentApiService().GetAppointmentByIdAsync(appointmentId);
-            if (_appointment != null)
-                await LoadData();
+            var appointment = await new TestAppointmentApiService().GetAppointmentByIdAsync(appointmentId);
+            if (appointment != null)
+                await LoadData(appointment);
             else
             {
                 MessageBox.Show("Error: No  Appointment ID = " + appointmentId.ToString(),

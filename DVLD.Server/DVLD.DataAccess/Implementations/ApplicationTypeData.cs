@@ -17,7 +17,7 @@ namespace DVLD.DataAccess.Implementations
     {
         public async Task<ApplicationType?> FindTypesAsync(AppTypeEnum id, CancellationToken cancellationToken)
         {
-            var type = await context.ApplicationTypes.FindAsync([(int)id], cancellationToken);
+            var type = await context.ApplicationTypes.FindAsync([id], cancellationToken);
             return type;
         }
 

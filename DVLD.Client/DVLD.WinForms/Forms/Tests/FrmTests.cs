@@ -20,7 +20,6 @@ namespace DVLD.WinForms.Forms.Tests
     {
         TestTypeEnum _testTypeId = TestTypeEnum.VisionTest;
         private int _LocalId = -1;
-        GetAppointmentDto _appointment = new();
         List<AppointmentDto> _allAppointments = new();
         TestAppointmentApiService _appointmentService = new();
         public FrmTests(TestTypeEnum testTypeId, int localId)

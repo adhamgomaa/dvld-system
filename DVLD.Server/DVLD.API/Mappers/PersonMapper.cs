@@ -48,7 +48,7 @@ namespace DVLD.API.Mappers
                 FirstName = createPerson.FirstName,
                 SecondName = createPerson.SecondName,
                 ThirdName = createPerson.ThirdName,
-                LastName = createPerson.LName,
+                LastName = createPerson.LastName,
                 BirthOfDate = createPerson.Date,
                 Gendor = createPerson.Gender,
                 Address = createPerson.Address,

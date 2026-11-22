@@ -14,16 +14,12 @@ namespace DVLD.DataAccess.Implementations
             await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
             try
             {
+                var app = await context.Applications.FindAsync([newLicense.ApplicationId], cancellationToken);
+                if (app is null)
+                    return -1;
+                app.ApplicationStatus = AppStatusEnum.Completed;
+                app.LastStatusDate = DateTime.Now;
                 context.Licenses.Add(newLicense);
-                if(newLicense.IssueReason == IssueReasonEnum.FirstTime)
-                {
-                    var app = await context.Applications.FindAsync([newLicense.ApplicationId], cancellationToken);
-                    if(app is null)
-                        return -1;
-                    app.ApplicationStatus = AppStatusEnum.Completed;
-                    app.LastStatusDate = DateTime.Now;
-                }
-
                 await context.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 return newLicense.LicenseId;

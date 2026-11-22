@@ -127,7 +127,7 @@ namespace DVLD.WinForms.Forms.People
                 "NationalNo" => person.NationalNo,
                 "FullName" => person.FullName,
                 "Nationality" => person.Nationality,
-                "Gendor" => person.Gendor,
+                "Gendor" => person.Gender,
                 "Phone" => person.Phone,
                 "Email" => person.Email ?? "",
                 _ => ""

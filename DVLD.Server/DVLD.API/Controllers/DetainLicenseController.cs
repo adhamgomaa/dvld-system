@@ -90,7 +90,7 @@ namespace DVLD.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<ReleaseLicenseDto>> ReleaseDetainedLicense(int licenseId, ReleaseLicenseDto releaseLicense, CancellationToken cancellationToken)
+        public async Task<ActionResult<int>> ReleaseDetainedLicense(int licenseId, ReleaseLicenseDto releaseLicense, CancellationToken cancellationToken)
         {
             bool isDetained = await service.IsDetainedLicenseAsync(licenseId, cancellationToken);
             if (licenseId < 1 || !isDetained)
@@ -113,7 +113,7 @@ namespace DVLD.API.Controllers
             license.ReleaseDate = DateTime.Now;
 
             bool result = await service.ReleaseDetainedLicenseAsync(license, cancellationToken);
-            if (result) return Ok(releaseLicense);
+            if (result) return Ok(license.ReleaseApplicationId);
             else return StatusCode(500, new { message = "Error Updating Release License" });
         }
     }

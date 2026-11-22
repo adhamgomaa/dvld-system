@@ -17,7 +17,6 @@ namespace DVLD.WinForms.Forms.Apps.ApplicationTypes
     {
         private AppTypeEnum _TypeID = AppTypeEnum.NewLocalDrivingLicense;
         ApplicationTypeApiService _typeService = new();
-        TypesDto _type = new();
         public FrmUpdateType(AppTypeEnum typeId)
         {
             InitializeComponent();
@@ -26,10 +25,10 @@ namespace DVLD.WinForms.Forms.Apps.ApplicationTypes
 
         private async Task _loadData()
         {
-            _type = await _typeService.GetTypeByIdAsync(_TypeID) ?? new TypesDto();
-            lblTypeID.Text = _TypeID.ToString();
-            txtTitle.Text = _type.Title;
-            txtFees.Text = _type.Fees.ToString();
+            var type = await _typeService.GetTypeByIdAsync(_TypeID) ?? new TypesDto() { Title = string.Empty};
+            lblTypeID.Text = Convert.ToString((int)_TypeID);
+            txtTitle.Text = type.Title;
+            txtFees.Text = type.Fees.ToString();
         }
 
         private void Box_Validating(TextBox box, CancelEventArgs e)

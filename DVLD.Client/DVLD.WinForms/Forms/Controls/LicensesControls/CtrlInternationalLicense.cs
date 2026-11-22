@@ -18,24 +18,22 @@ namespace DVLD.WinForms.Forms.Controls.LicensesControls
     public partial class CtrlInternationalLicense : UserControl
     {
         private int _InternationalLicenseID = -1;
-        //InternationalLicenseApiService internationalLicenseService = new();
-        InternationalLicenseDto? internationalLicense = new();
         public CtrlInternationalLicense()
         {
             InitializeComponent();
         }
 
-        private async Task _LoadLicenseData()
+        private async Task _LoadLicenseData(InternationalLicenseDto internationalLicense)
         {
             _InternationalLicenseID = internationalLicense!.InternationalID;
             lblIntID.Text = _InternationalLicenseID.ToString();
             lblId.Text = internationalLicense.LocalLicenseID.ToString();
             GetDriverDto? driver = await new DriverApiService().GetDriverByIdAsync(internationalLicense.DriverID);
             GetPersonDto? person = await new PersonApiService().GetPersonByIdAsync(driver!.PersonID);
-            string fullName = person!.FName + " " + person.SecName + " " + person.ThName + " " + person.LName;
+            string fullName = person!.FirstName + " " + person.SecondName + " " + person.ThirdName + " " + person.LastName;
             lblName.Text = fullName;
             lblNationalNo.Text = person.NationalNo;
-            if (person.Gendor == 0)
+            if (person.Gender == "Male")
             {
                 lblGendor.Text = "Male";
                 pbGendor.BackgroundImage = Resources.patient_boy__1_;
@@ -62,10 +60,10 @@ namespace DVLD.WinForms.Forms.Controls.LicensesControls
 
         public async Task<bool> LoadLicenseData(int LicenseId)
         {
-            internationalLicense = await new InternationalLicenseApiService().GetInternationalLicenseByIdAsync(LicenseId);
+            var internationalLicense = await new InternationalLicenseApiService().GetInternationalLicenseByIdAsync(LicenseId);
             if (internationalLicense != null)
             {
-                await _LoadLicenseData();
+                await _LoadLicenseData(internationalLicense);
                 return true;
             }
             return false;

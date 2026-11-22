@@ -35,7 +35,7 @@ namespace DVLD.API.Controllers
 
             return Ok(PersonMapper.ToGetDto(person));
         }
-
+        
         [HttpGet("by-national-no/{nationalNo}", Name = "GetPersonByNationalNumber")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -47,6 +47,14 @@ namespace DVLD.API.Controllers
             if (person == null) return NotFound($"There's no person with this National Number: {nationalNo}");
 
             return Ok(PersonMapper.ToGetDto(person));
+        }
+
+        [HttpGet("person-id-by-national-no/{nationalNo}", Name = "GetPersonIdByNationalNumber")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<ActionResult<int>> GetPersonIdByNationalNumber(string nationalNo, CancellationToken cancellationToken)
+        {
+            int personId = await service.GetPersonIdAsync(nationalNo, cancellationToken);
+            return Ok(personId);
         }
 
         [HttpGet("{id}/exists", Name = "IsPersonExistById")]

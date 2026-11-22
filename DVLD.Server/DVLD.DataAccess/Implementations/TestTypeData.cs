@@ -11,7 +11,7 @@ namespace DVLD.DataAccess.Implementations
     {
         public async Task<TestType?> FindTypesAsync(TestTypeEnum id, CancellationToken cancellationToken)
         {
-            var type = await context.TestTypes.FindAsync([(int)id], cancellationToken);
+            var type = await context.TestTypes.FindAsync([id], cancellationToken);
             return type;
         }
         public async Task<List<TestType>> GetAllTypesAsync(CancellationToken cancellationToken)

@@ -20,7 +20,17 @@ namespace DVLD.WinForms.Forms.People
     {
         PersonApiService _personService = new();
         CountryApiService _countryService = new();
-        GetPersonDto? person = new();
+        GetPersonDto? person = new()
+        {
+            Address = string.Empty,
+            FirstName = string.Empty,
+            LastName = string.Empty,
+            SecondName = string.Empty,
+            Gender = string.Empty,
+            Phone = string.Empty,
+            ThirdName = string.Empty,
+            NationalNo = string.Empty
+        };
 
         private int _PersonId = -1;
 
@@ -42,9 +52,12 @@ namespace DVLD.WinForms.Forms.People
         private async Task _LoadCountryNameInBox()
         {
             List<CountriesDto>? countries = await _countryService.GetAllCountriesAsync();
-            foreach (var country in countries!)
+            if(countries != null)
             {
-                cbCountry.Items.Add(country.CountryName);
+                foreach (var country in countries)
+                {
+                    cbCountry.Items.Add(country.CountryName);
+                }
             }
         }
 
@@ -80,14 +93,14 @@ namespace DVLD.WinForms.Forms.People
                 this.Close();
                 return;
             }
-            CountriesDto? country = await _countryService.GetCountryByIdAsync(person.NationaltyId);
+            CountriesDto? country = await _countryService.GetCountryByIdAsync(person.NationalityId);
             lblPersonId.Text = _PersonId.ToString();
-            txtFirst.Text = person.FName;
-            txtSecond.Text = person.SecName;
-            txtThird.Text = person.ThName;
-            txtLast.Text = person.LName;
+            txtFirst.Text = person.FirstName;
+            txtSecond.Text = person.SecondName;
+            txtThird.Text = person.ThirdName;
+            txtLast.Text = person.LastName;
             txtNationalNo.Text = person.NationalNo;
-            if (person.Gendor == 0)
+            if (person.Gender == "Male")
                 rbMale.Checked = true;
             else
                 rbFemale.Checked = true;
@@ -233,53 +246,23 @@ namespace DVLD.WinForms.Forms.People
             return true;
         }
 
-        private async Task SaveData()
-        {
-            person!.FName = txtFirst.Text.Trim();
-            person.SecName = txtSecond.Text.Trim();
-            if (string.IsNullOrEmpty(txtThird.Text.Trim()))
-                person.ThName = "";
-            else
-                person.ThName = txtThird.Text.Trim();
-            person.LName = txtLast.Text.Trim();
-            person.NationalNo = txtNationalNo.Text.Trim();
-            if (rbMale.Checked)
-                person.Gendor = 0;
-            else
-                person.Gendor = 1;
-            if (string.IsNullOrEmpty(txtEmail.Text.Trim()))
-                person.Email = "";
-            else
-                person.Email = txtEmail.Text.Trim();
-            person.Address = txtAddres.Text.Trim();
-            person.Date = dateTimePicker1.Value;
-            person.Phone = txtPhone.Text.Trim();
-            CountriesDto? country = await _countryService.GetCountryByCountryNameAsync(cbCountry.Text);
-            person.NationaltyId = country!.CountryId;
-            if (linkLabel2.Visible == true)
-            {
-                person.ImagePath = pbPerson.ImageLocation;
-            }
-            else
-                person.ImagePath = "";
-        }
-
         private async Task AddPerson()
         {
+            CountriesDto? country = await _countryService.GetCountryByCountryNameAsync(cbCountry.Text);
             CreatePersonDto createPerson = new()
             {
-                FName = person!.FName,
-                SecName = person.SecName,
-                ThName = person.ThName,
-                LName = person.LName,
-                NationalNo = person.NationalNo,
-                Gendor = person.Gendor,
-                Email = person.Email,
-                Address = person.Address,
-                Date = person.Date,
-                Phone = person.Phone,
-                NationaltyId = person.NationaltyId,
-                ImagePath = person.ImagePath
+                FirstName = txtFirst.Text.Trim(),
+                SecondName = txtSecond.Text.Trim(),
+                ThirdName = txtThird.Text.Trim(),
+                LastName = txtLast.Text.Trim(),
+                NationalNo = txtNationalNo.Text.Trim(),
+                Gender = (byte)(rbMale.Checked ? 0 : 1),
+                Email = txtEmail.Text.Trim(),
+                Address = txtAddres.Text.Trim(),
+                Date = dateTimePicker1.Value,
+                Phone = txtPhone.Text.Trim(),
+                NationalityId = country!.CountryId,
+                ImagePath = (linkLabel2.Visible == true) ? pbPerson.ImageLocation : null
             };
 
             bool result = await _personService.AddPersonAsync(createPerson);
@@ -291,20 +274,21 @@ namespace DVLD.WinForms.Forms.People
 
         private async Task UpdatePerson()
         {
+            CountriesDto? country = await _countryService.GetCountryByCountryNameAsync(cbCountry.Text);
             UpdatePersonDto updatePerson = new()
             {
-                FName = person!.FName,
-                SecName = person.SecName,
-                ThName = person.ThName,
-                LName = person.LName,
-                NationalNo = person.NationalNo,
-                Gendor = person.Gendor,
-                Email = person.Email,
-                Address = person.Address,
-                Date = person.Date,
-                Phone = person.Phone,
-                NationaltyId = person.NationaltyId,
-                ImagePath = person.ImagePath
+                FirstName = txtFirst.Text.Trim(),
+                SecondName = txtSecond.Text.Trim(),
+                ThirdName = txtThird.Text.Trim(),
+                LastName = txtLast.Text.Trim(),
+                NationalNo = txtNationalNo.Text.Trim(),
+                Gender = (byte)(rbMale.Checked ? 0 : 1),
+                Email = txtEmail.Text.Trim(),
+                Address = txtAddres.Text.Trim(),
+                Date = dateTimePicker1.Value,
+                Phone = txtPhone.Text.Trim(),
+                NationalityId = country!.CountryId,
+                ImagePath = (linkLabel2.Visible == true) ? pbPerson.ImageLocation : null
             };
 
             bool result = await _personService.UpdatePersonAsync(_PersonId, updatePerson);
@@ -325,20 +309,19 @@ namespace DVLD.WinForms.Forms.People
             if (!HandlePersonImage())
                 return;
 
-            await SaveData();
             if (_PersonId == -1)
                 await AddPerson();
             else
                 await UpdatePerson();
 
-            person = await _personService.GetPersonByNationalNumberAsync(person!.NationalNo);
+            int personId = await _personService.GetPersonIdByNationalNumberAsync(txtNationalNo.Text.Trim());
 
             if(personData != null)
             {
                 foreach (SendPersonData handler in personData.GetInvocationList().Cast<SendPersonData>())
                     await handler();
             }
-            Person?.Invoke(person!.PersonId);
+            Person?.Invoke(personId);
             this.Close();
         }
     }

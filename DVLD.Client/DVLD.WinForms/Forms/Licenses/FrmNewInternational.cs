@@ -1,7 +1,6 @@
 ﻿using DVLD.DTOs.Applications;
 using DVLD.DTOs.ApplicationTypes;
 using DVLD.DTOs.InternationalLicense;
-using DVLD.DTOs.LicenseClass;
 using DVLD.DTOs.Licenses;
 using DVLD.Shared.Enums;
 using DVLD.WinForms.Helpers;
@@ -36,7 +35,7 @@ namespace DVLD.WinForms.Forms.Licenses
             lblExpiration.Text = DateTime.Now.AddYears(1).ToString("dd/MMM/yyyy");
             TypesDto? type = await new ApplicationTypeApiService().GetTypeByIdAsync(AppTypeEnum.NewInternationalLicense);
             lblFees.Text = type!.Fees.ToString();
-            lblCreate.Text = CurrentUser.User!.UserName;
+            lblCreate.Text = CurrentUser.User.UserName;
         }
 
         private async void FrmNewInternational_Load(object sender, EventArgs e)
@@ -65,7 +64,7 @@ namespace DVLD.WinForms.Forms.Licenses
             }
 
             int activeInternationalLicenseId = await new InternationalLicenseApiService().GetActiveLicenseIdAsync(licenseDto.DriverID);
-            if (activeInternationalLicenseId != -1)
+            if (activeInternationalLicenseId != 0)
             {
                 MessageBox.Show($"Person already have an active international license with id = " + activeInternationalLicenseId, "Not Allowed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 linkLabel2.Enabled = true;
@@ -91,7 +90,7 @@ namespace DVLD.WinForms.Forms.Licenses
                 PersonId = app!.PersonId,
                 DriverID = licenseDto.DriverID,
                 Type = AppTypeEnum.NewInternationalLicense,
-                UserID = CurrentUser.User!.UserId,
+                UserId = CurrentUser.User.UserId,
                 Fees = type!.Fees,
             };
 
@@ -130,8 +129,11 @@ namespace DVLD.WinForms.Forms.Licenses
         private async void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             GetLicenseDto? licenseDto = await new LicenseApiService().GetLicenseByIdAsync(_licenseId);
-            FrmLicenseHistory licenseHistory = new(licenseDto!.DriverID);
-            licenseHistory.ShowDialog();
+            if(licenseDto != null)
+            {
+                FrmLicenseHistory licenseHistory = new(licenseDto.DriverID);
+                licenseHistory.ShowDialog();
+            }
         }
     }
 }

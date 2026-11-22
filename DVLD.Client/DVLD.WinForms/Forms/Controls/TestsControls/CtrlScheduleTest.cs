@@ -31,8 +31,6 @@ namespace DVLD.WinForms.Forms.Controls.TestsControls
         private int _LocalLicenseID = -1;
         GetAppointmentDto? _appointment = new();
         GetLocalLicenseDto? _localLicense = new();
-        //TestAppointmentApiService _appointmentService = new();
-        //LocalLicenseApiService _localLicenseService = new();
         public TestTypeEnum TestTypeID
         {
             get { return _TestTypeID; }
@@ -81,7 +79,7 @@ namespace DVLD.WinForms.Forms.Controls.TestsControls
             lblFees.Text = _appointment.Fees.ToString();
             dateTimePicker1.MinDate = _appointment.Date;
             dateTimePicker1.Value = _appointment.Date;
-            if (_appointment.RetakeApplicationId == -1)
+            if (_appointment.RetakeApplicationId == null)
             {
                 lblRAppId.Text = "N/A";
                 lblAppFees.Text = "0";
@@ -90,7 +88,7 @@ namespace DVLD.WinForms.Forms.Controls.TestsControls
             {
                 gbRetake.Enabled = true;
                 lblTest.Text = "Retake Schedule Test";
-                GetAppDto? app = await new ApplicationApiService().GetAppByIdAsync(_appointment.RetakeApplicationId);
+                GetAppDto? app = await new ApplicationApiService().GetAppByIdAsync(_appointment.RetakeApplicationId ?? -1);
                 lblAppFees.Text = app!.Fees.ToString();
                 lblRAppId.Text = _appointment.RetakeApplicationId.ToString();
             }
@@ -205,7 +203,7 @@ namespace DVLD.WinForms.Forms.Controls.TestsControls
             lblClass.Text = licenseClass!.ClassName;
             GetAppDto? app = await new ApplicationApiService().GetAppByIdAsync(_localLicense.AppId);
             GetPersonDto? person = await new PersonApiService().GetPersonByIdAsync(app!.PersonId);
-            string fullName = person!.FName + " " + person.SecName + " " + person.ThName + " " + person.LName;
+            string fullName = person!.FirstName + " " + person.SecondName + " " + person.ThirdName + " " + person.LastName;
             lblName.Text = fullName;
             lblTrial.Text = (await new LocalLicenseApiService().GetTotalTrailsPerTestAsync(_LocalLicenseID, TestTypeID)).ToString();
             TestTypesDto? testType = await new TestTypeApiService().GetTypeByIdAsync(TestTypeID);

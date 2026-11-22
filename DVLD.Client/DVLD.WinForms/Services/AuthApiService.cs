@@ -13,7 +13,7 @@ namespace DVLD.WinForms.Services
 
         public async Task<LoginResponseDto?> LoginAsync(LoginRequestDto loginRequest, CancellationToken cancellationToken = default)
         {
-            HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+            HttpResponseMessage response = await _authHttpClient.PostAsJsonAsync(
                 ApiRoutes.Auth.Login,
                 loginRequest,
                 cancellationToken);

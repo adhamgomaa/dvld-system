@@ -22,7 +22,6 @@ namespace DVLD.WinForms.Forms.Licenses
     public partial class FrmNewLocal : Form
     {
         private int _localId = -1;
-        GetLocalLicenseDto _localLicens = new();
         LocalLicenseApiService _localService = new();
         public FrmNewLocal()
         {
@@ -62,7 +61,8 @@ namespace DVLD.WinForms.Forms.Licenses
 
         private async Task _ResetDefaultData()
         {
-            TypesDto type = await new ApplicationTypeApiService().GetTypeByIdAsync(AppTypeEnum.NewLocalDrivingLicense) ?? new TypesDto();
+            TypesDto type = await new ApplicationTypeApiService().GetTypeByIdAsync(AppTypeEnum.NewLocalDrivingLicense)
+                ?? new TypesDto() { Title = string.Empty};
             lblFees.Text = type.Fees.ToString();
             await _LoadLicenseClassData();
 
@@ -87,14 +87,14 @@ namespace DVLD.WinForms.Forms.Licenses
         private async Task _LoadApplicationInfo()
         {
             ctrlFilterPersonInfo1.FilterEnabled = false;
-            _localLicens = await _localService.GetLocalLicenseByIdAsync(_localId) ?? new GetLocalLicenseDto();
-            GetAppDto app = await new ApplicationApiService().GetAppByIdAsync(_localLicens.AppId) ?? new GetAppDto();
+            var localLicens = await _localService.GetLocalLicenseByIdAsync(_localId) ?? new GetLocalLicenseDto();
+            GetAppDto app = await new ApplicationApiService().GetAppByIdAsync(localLicens.AppId) ?? new GetAppDto();
             await ctrlFilterPersonInfo1.LoadPersonInfo(app.PersonId);
             lblAppDate.Text = app.AppDate.ToShortDateString();
             GetUserDto user = await new UserApiService().GetUserInfoByIdAsync(app.UserId) ?? new GetUserDto();
             lblCreate.Text = user.UserName;
-            cbClass.SelectedIndex = _localLicens.ClassId - 1;
-            lblAppID.Text = _localLicens.AppId.ToString();
+            cbClass.SelectedIndex = localLicens.ClassId - 1;
+            lblAppID.Text = localLicens.AppId.ToString();
         }
 
         private async void FrmNewLocal_Load(object sender, EventArgs e)
@@ -106,18 +106,20 @@ namespace DVLD.WinForms.Forms.Licenses
 
         private async Task<bool> _IsPersonAgeMatchTheLicenseClass()
         {
-            LicenseClassDto licenseClass = await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text) ?? new LicenseClassDto();
-            DateTime minAge = DateTime.Now.AddYears(-licenseClass.Age);
-            GetPersonDto person = await new PersonApiService().GetPersonByIdAsync(ctrlFilterPersonInfo1.PersonId) ?? new GetPersonDto();
-            if (person.Date > minAge)
+            LicenseClassDto? licenseClass = await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text);
+            DateTime minAge = DateTime.Now.AddYears(-licenseClass!.Age);
+            GetPersonDto? person = await new PersonApiService().GetPersonByIdAsync(ctrlFilterPersonInfo1.PersonId);
+            if (person!.Date > minAge)
                 return true;
             return false;
         }
 
         private async Task AddLocalLicense()
         {
-            TypesDto type = await new ApplicationTypeApiService().GetTypeByIdAsync(AppTypeEnum.NewLocalDrivingLicense) ?? new TypesDto();
-            int classId = (await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text) ?? new LicenseClassDto()).ClassId;
+            TypesDto type = await new ApplicationTypeApiService().GetTypeByIdAsync(AppTypeEnum.NewLocalDrivingLicense)
+                ?? new TypesDto() { Title = string.Empty};
+            int classId = (await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text)
+                ?? new LicenseClassDto() { ClassName = string.Empty, Description = string.Empty}).ClassId;
             CreateLocalLicenseDto createLicense = new()
             {
                 PersonId = ctrlFilterPersonInfo1.PersonId,
@@ -125,7 +127,7 @@ namespace DVLD.WinForms.Forms.Licenses
                 AppStatus = AppStatusEnum.New,
                 StatusDate = DateTime.Now,
                 Fees = type.Fees,
-                UserId = CurrentUser.User!.UserId,
+                UserId = CurrentUser.User.UserId,
                 ClassId = classId
             };
             bool result = await _localService.AddLocalLicenseAsync(createLicense);
@@ -137,19 +139,20 @@ namespace DVLD.WinForms.Forms.Licenses
 
         private async Task UpdateLocalLicense()
         {
-            TypesDto type = await new ApplicationTypeApiService().GetTypeByIdAsync(AppTypeEnum.NewLocalDrivingLicense) ?? new TypesDto();
-            int classId = (await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text) ?? new LicenseClassDto()).ClassId;
+            var type = await new ApplicationTypeApiService().GetTypeByIdAsync(AppTypeEnum.NewLocalDrivingLicense)
+;
+            int classId = (await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text))!.ClassId;
             UpdateLocalLicenseDto updateLicense = new()
             {
                 PersonId = ctrlFilterPersonInfo1.PersonId,
                 Type = AppTypeEnum.NewLocalDrivingLicense,
                 AppStatus = AppStatusEnum.New,
                 StatusDate = DateTime.Now,
-                Fees = type.Fees,
-                UserId = CurrentUser.User!.UserId,
+                Fees = type!.Fees,
+                UserId = CurrentUser.User.UserId,
                 ClassId = classId
             };
-            bool result = await _localService.UpdateLocalLicenseAsync(_localLicens.LocalId, updateLicense);
+            bool result = await _localService.UpdateLocalLicenseAsync(_localId, updateLicense);
             if (!result)
                 MessageBox.Show("Error Updating Local License Application", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             else
@@ -158,7 +161,7 @@ namespace DVLD.WinForms.Forms.Licenses
 
         private async void btnSave_Click(object sender, EventArgs e)
         {
-            int classId = (await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text) ?? new LicenseClassDto()).ClassId;
+            int classId = (await new LicenseClassApiService().GetLicenseClassByClassNameAsync(cbClass.Text))!.ClassId;
             int personId = ctrlFilterPersonInfo1.PersonId;
             if (personId == -1)
             {
@@ -189,11 +192,6 @@ namespace DVLD.WinForms.Forms.Licenses
         private void btnClose_Click(object sender, EventArgs e)
         {
             Close();
-        }
-
-        private void cbClass_SelectedIndexChanged(object sender, EventArgs e)
-        {
-           
         }
     }
 }

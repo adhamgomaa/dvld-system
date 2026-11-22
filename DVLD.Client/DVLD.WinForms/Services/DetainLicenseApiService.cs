@@ -77,19 +77,19 @@ namespace DVLD.WinForms.Services
 
             return response.IsSuccessStatusCode;
         }
-        public async Task<ReleaseLicenseDto?> ReleaseLicenseAsync(int id, ReleaseLicenseDto releaseLicense)
+        public async Task<int> ReleaseLicenseAsync(int id, ReleaseLicenseDto releaseLicense)
         {
             HttpResponseMessage response = await _httpClient.PutAsJsonAsync(string.Format(ApiRoutes.DetainLicense.ReleaseLicense, id), releaseLicense);
 
             if (response.StatusCode == HttpStatusCode.BadRequest || response.StatusCode == HttpStatusCode.NotFound)
             {
-                return null;
+                return -1;
             }
 
             if (!response.IsSuccessStatusCode)
                 throw new Exception(await response.Content.ReadAsStringAsync());
 
-            return await response.Content.ReadFromJsonAsync<ReleaseLicenseDto>();
+            return await response.Content.ReadFromJsonAsync<int>();
         }
     }
 }

@@ -13,11 +13,19 @@ namespace DVLD.DataAccess.Implementations
             var person = await context.People.FindAsync([id], cancellationToken);
             return person;
         }
-        
+
         public async Task<Person?> GetPersonByNationalNoAsync(string nationalNo, CancellationToken cancellationToken)
         {
             var person = await context.People.AsNoTracking().SingleOrDefaultAsync(p => p.NationalNo == nationalNo, cancellationToken);
             return person;
+        }
+
+        public async Task<int> GetPersonIdByNationalNoAsync(string nationalNo, CancellationToken cancellationToken)
+        {
+            int personId = await context.People.AsNoTracking()
+                                .Where(p => p.NationalNo == nationalNo)
+                                .Select(p => p.PersonId).SingleOrDefaultAsync(cancellationToken);
+            return personId;
         }
         public async Task<int> AddNewPersonAsync(Person newPerson, CancellationToken cancellationToken)
         {

@@ -10,7 +10,7 @@ namespace DVLD.API.Mappers
             return new TypesDto
             {
                 Title = type.Title,
-                TypeID = type.ApplicationTypeId,
+                TypeID = (int)type.ApplicationTypeId,
                 Fees = type.Fees
             };
         }

@@ -18,7 +18,6 @@ namespace DVLD.WinForms.Forms.Tests.TestTypes
     {
         private TestTypeEnum _TypeId = TestTypeEnum.VisionTest;
         TestTypeApiService _typeService = new();
-        TestTypesDto _type = new();
         public FrmUpdateTest(TestTypeEnum typeId)
         {
             InitializeComponent();
@@ -27,11 +26,12 @@ namespace DVLD.WinForms.Forms.Tests.TestTypes
 
         private async Task _loadData()
         {
-            _type = await _typeService.GetTypeByIdAsync(_TypeId) ?? new TestTypesDto();
-            lblTypeID.Text = _TypeId.ToString();
-            txtTitle.Text = _type.Title;
-            txtFees.Text = _type.Fees.ToString();
-            txtDesc.Text = _type.Description;
+            var type = await _typeService.GetTypeByIdAsync(_TypeId)
+                ?? new TestTypesDto() { Description = string.Empty, Title = string.Empty};
+            lblTypeID.Text = Convert.ToString((int)_TypeId);
+            txtTitle.Text = type.Title;
+            txtFees.Text = type.Fees.ToString();
+            txtDesc.Text = type.Description;
         }
 
         private void Box_Validating(TextBox box, CancelEventArgs e)

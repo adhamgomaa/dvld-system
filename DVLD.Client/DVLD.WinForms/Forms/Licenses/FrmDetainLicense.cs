@@ -72,7 +72,7 @@ namespace DVLD.WinForms.Forms.Licenses
             CreateDetainLicenseDto createDetain = new()
             {
                 Fees = Convert.ToDecimal(txtFees.Text),
-                UserID = CurrentUser.User!.UserId,
+                UserID = CurrentUser.User.UserId,
                 LicenseID = _licenseID
             };
             GetDetainDto? detainLicense = await new DetainLicenseApiService().AddDetainLicenseAsync(createDetain);
@@ -110,8 +110,11 @@ namespace DVLD.WinForms.Forms.Licenses
         private async void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             GetLicenseDto? licenseDto = await new LicenseApiService().GetLicenseByIdAsync(_licenseID);
-            FrmLicenseHistory licenseHistory = new(licenseDto!.DriverID);
-            licenseHistory.ShowDialog();
+            if (licenseDto != null)
+            {
+                FrmLicenseHistory licenseHistory = new(licenseDto.DriverID);
+                licenseHistory.ShowDialog();
+            }
         }
     }
 }

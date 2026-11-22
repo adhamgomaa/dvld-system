@@ -10,9 +10,9 @@ namespace DVLD.DTOs.People
         public required string FirstName { get; set; }
         [Required]
         public required string SecondName { get; set; }
-        public required string ThirdName { get; set; }
+        public string? ThirdName { get; set; }
         [Required]
-        public required string LName { get; set; }
+        public required string LastName { get; set; }
         [Required]
         public DateTime Date { get; set; }
         [Required]

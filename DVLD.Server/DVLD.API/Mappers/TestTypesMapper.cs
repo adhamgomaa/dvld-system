@@ -9,7 +9,7 @@ namespace DVLD.API.Mappers
         {
             return new TestTypesDto
             {
-                TestTypeId = type.TestTypeId,
+                TestTypeId = (int)type.TestTypeId,
                 Title = type.Title,
                 Description = type.Description,
                 Fees = type.Fees

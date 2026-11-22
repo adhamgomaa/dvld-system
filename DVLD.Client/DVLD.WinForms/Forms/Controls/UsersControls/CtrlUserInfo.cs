@@ -15,8 +15,10 @@ namespace DVLD.WinForms.Forms.Controls.UsersControls
     public partial class CtrlUserInfo : UserControl
     {
         private int _userId = -1;
-        GetUserDto? _user = new();
-        //UserApiService _userService = new();
+        public CtrlUserInfo()
+        {
+            InitializeComponent();
+        }
         private void _ResetUserInfo()
         {
             _userId = -1;
@@ -24,18 +26,14 @@ namespace DVLD.WinForms.Forms.Controls.UsersControls
             lblUserName.Text = "[???]";
             lblActive.Text = "[???]";
         }
-        public CtrlUserInfo()
-        {
-            InitializeComponent();
-        }
 
-        private async Task _LoadUserInfo()
+        private async Task _LoadUserInfo(GetUserDto user)
         {
-            await ctrlPersonInfo1.LoadPersonInfo(_user!.PersonId);
-            _userId = _user.UserId;
+            await ctrlPersonInfo1.LoadPersonInfo(user.PersonId);
+            _userId = user.UserId;
             lblUserId.Text = _userId.ToString();
-            lblUserName.Text = _user.UserName;
-            if (_user.IsActive)
+            lblUserName.Text = user.UserName;
+            if (user.IsActive)
                 lblActive.Text = "Yes";
             else
                 lblActive.Text = "No";
@@ -43,14 +41,14 @@ namespace DVLD.WinForms.Forms.Controls.UsersControls
 
         public async Task LoadUserInfo(int userId)
         {
-            _user = await new UserApiService().GetUserInfoByIdAsync(userId);
-            if (_user == null)
+            var user = await new UserApiService().GetUserInfoByIdAsync(userId);
+            if (user == null)
             {
                 _ResetUserInfo();
                 MessageBox.Show("No user with User ID = " + userId, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
-               await _LoadUserInfo();
+               await _LoadUserInfo(user);
         }
     }
 }

@@ -56,7 +56,7 @@ namespace DVLD.WinForms.Forms.Licenses
             await ctrlApplicationInfo1.LoadApplicationInfo(_LocalId);
         }
 
-        private async Task<int> IssueLicenseForFirstTime(int localId, string notes, int userId)
+        private async Task<int> IssueLicenseForFirstTime(string notes, int userId)
         {
             int driverId = -1;
             GetDriverDto? driver = new();
@@ -82,7 +82,8 @@ namespace DVLD.WinForms.Forms.Licenses
                     driverId = driver.DriverID;
             }
 
-            LicenseClassDto licenseClass = await new LicenseClassApiService().GetLicenseClassByIdAsync(_localLicense.ClassId) ?? new LicenseClassDto();
+            LicenseClassDto licenseClass = await new LicenseClassApiService().GetLicenseClassByIdAsync(_localLicense.ClassId)
+                ?? new LicenseClassDto() { ClassName = string.Empty, Description = string.Empty};
             CreateLicenseDto createLicense = new()
             {
                 AppID = app.AppID,
@@ -104,7 +105,7 @@ namespace DVLD.WinForms.Forms.Licenses
 
         private async void btnSave_Click(object sender, EventArgs e)
         {
-            int licenseId = await IssueLicenseForFirstTime(_localLicense.LocalId, txtNotes.Text.Trim(), CurrentUser.User!.UserId);
+            int licenseId = await IssueLicenseForFirstTime(txtNotes.Text.Trim(), CurrentUser.User!.UserId);
             if (licenseId != -1)
             {
 
