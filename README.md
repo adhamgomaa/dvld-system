@@ -164,7 +164,7 @@ The API registers services and data implementations through ASP.NET Core depende
 ## Solution Structure
 
 ```text
-DVLD-v2/
+DVLD/
 ├── DVLD.Client/
 │   ├── DVLD.Client.sln
 │   └── DVLD.WinForms/
@@ -389,8 +389,8 @@ People ──┬── Users
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/adhamgomaa/DVLD-v2.git
-cd DVLD-v2
+git clone https://github.com/adhamgomaa/dvld-system.git
+cd DVLD
 ```
 
 ### 2. Restore the SQL Server database
